@@ -24,6 +24,8 @@ A fresh Sub has no conventions to audit yet — they accumulate through the writ
 
 ## Instantiation procedure (first run in a Sub)
 
+Before step 1, run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/lib/release-check.sh"`: the two templates come from the installed plugin. `status=behind` → stop and relay the update steps it prints on stderr; `status=unknown` → say the check could not run and name the installed version before continuing.
+
 1. Confirm no `<project>-audit` skill exists yet; read PROJECT.md (quality bars) and CLAUDE.md's project-specific rules for the first checklist candidates.
 2. Copy the **contents of the fenced block** in `references/checklist-template.md` (not the file itself — the surrounding prose and the ```markdown fence are instructions to you) into `.claude/skills/<project>-audit/SKILL.md`, filling the project name, the initial rows (only conventions that already have a written home), and the scope buckets that actually apply.
    **Verify**: the new file's first line is `---` and its frontmatter parses; `grep -n '```' <new SKILL.md>` shows no stray fence.

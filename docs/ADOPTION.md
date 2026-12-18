@@ -23,6 +23,8 @@ Run `/base:new-project`'s question set in **derive-then-confirm** mode: read the
 
 Write `.claude/base-manifest.json` with `base_version_at_creation: "adopted-at-v<version>"`. **Record every deliberate deviation as a day-one `divergences` entry** with its reason — an adopted repo starts with real divergences, and pretending otherwise makes the first `/base:sync` misleading.
 
+The manifest's `interview` block follows the same redaction rule as a fresh scaffold (machine-local values never go into it), and the machine-path check of `/base:new-project`'s scaffold-procedure step 2 runs before the manifest is committed.
+
 ## Step 3 — harvest before wrapping
 
 For each `BASE:` doctrine region, locate the existing repo's equivalent prose (a mature repo usually has all of them in some form). Compare:

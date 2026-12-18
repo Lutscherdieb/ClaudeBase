@@ -1,6 +1,6 @@
 # ClaudeBase doctrine — canonical prose
 
-This file is the **single source of truth for the doctrine**. The `BASE:doctrine-*` regions in `plugins/base/seed/CLAUDE.md.tmpl` are compressed excerpts of it: edit here first, then the excerpt (bumping the region's `v<rev>` and adding a `[seed:<region-id>]` CHANGELOG line in the same edit — see CLAUDE.md's version-discipline rule). Extracted and generalized from the Cube Chaos modding repo's `CLAUDE.md` and skill system, where every one of these rules was forced into existence by a real incident.
+This file is the **single source of truth for the doctrine**. The `BASE:doctrine-*` regions in `plugins/base/seed/CLAUDE.md.tmpl` are compressed excerpts of it: edit here first, then the excerpt (bumping the region's `v<rev>` and adding a `[seed:<region-id>]` CHANGELOG line in the same edit — see CLAUDE.md's "the seed and the doctrine must not drift" rule). Extracted and generalized from the Cube Chaos modding repo's `CLAUDE.md` and skill system, where every one of these rules was forced into existence by a real incident.
 
 ## 1. Turn every lesson into a rule, not a war story
 

@@ -16,8 +16,8 @@ Base-side only (lives in this repo's `.claude/skills/`, deliberately not in the 
 
 ## Cutting the version
 
-1. **Decide the bump** (DESIGN.md §4): PATCH = plugin-internal only, no seed region touched; MINOR = new skill/hook/reference or ANY seed region rev bump or new seed file; MAJOR = manifest schema, marker grammar, or any judgment-requiring migration.
-2. **MAJOR (and any judgment-requiring change) writes `plugins/base/migrations/<version>.md`** (inside the plugin — it ships to Subs; there is deliberately no root copy, DESIGN.md §10) — the steps `/base:sync` cannot do mechanically, phrased as user-facing tasks.
+1. **Decide the bump** by the rules in DESIGN.md §4 — their one home; read them there, they are not restated here.
+2. **A release with a step `/base:sync` cannot do mechanically writes `plugins/base/migrations/<version>.md`** — at any bump level, always for a MAJOR (DESIGN.md §4). The file lives inside the plugin because it ships to Subs; there is deliberately no root copy (DESIGN.md §11). Phrase its steps as user-facing tasks.
 3. Move `[Unreleased]` entries into a version section (entries stay tagged `[plugin]` / `[seed:<region-id>]` so sync can render "what you'll get").
 4. Bump `version` in `plugins/base/.claude-plugin/plugin.json` — **this is the update gate; nothing reaches any Sub without it.**
 5. Run the verify gate: `bash tests/run-hook-tests.sh` (must be all-green) and `claude plugin validate ./plugins/base` + `claude plugin validate .`.

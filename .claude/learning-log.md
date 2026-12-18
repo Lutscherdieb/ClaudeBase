@@ -113,3 +113,11 @@ Append-only harvest index for Base itself. Same rules as a Sub's log (see `plugi
 - home: plugins/base/skills/new-project/references/interview.md Q3 (new `game` profile)
 - evidence: a browser roguelike was registered with profile `web` because Q3 offered no entry for a standalone game (2026-12-18).
 - applications: 2026-12-18
+
+## 2026-12-18 — redact-machine-values-in-a-committed-answer-record
+- scope: generic
+- status: candidate
+- rule: When a tool records its raw inputs into a committed file, record machine-local values (paths) as a named placeholder and keep the value only in the gitignored file that consumes it; grep the generated tree for machine paths before the first commit.
+- home: plugins/base/skills/new-project/references/interview.md (`INTERVIEW_JSON`) + plugins/base/skills/new-project/references/scaffold-procedure.md step 2 (second Verify)
+- evidence: the interview recorded "all raw answers verbatim" into the committed manifest while Q6 collects a machine-local reference path — the same interview that applies DOCTRINE.md §6 to the evidence file. Found by the cold test before any Sub leaked a path: the five registered Subs' manifests were grepped and are clean (2026-12-18).
+- applications: 2026-12-18

@@ -10,7 +10,7 @@ Load when executing `/base:sync` steps 3–6.
 <!-- BASE:END -->
 ```
 
-- `<region-id>` is stable forever; a rename is a MAJOR release with a migration note.
+- `<region-id>` is stable forever; a rename is never a quiet edit — it is a breaking release with a migration note (bump rules: DESIGN.md §4).
 - `<rev>` is a per-region integer, bumped by Base whenever that region's content changes.
 - The END marker carries no id — regions never nest, and the parser pairs each START with the next END.
 - The **hash** in `region_state` covers the exact content **between** the marker lines (not the markers), normalized to LF, no trailing-newline sensitivity.

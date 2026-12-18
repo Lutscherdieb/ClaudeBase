@@ -57,8 +57,8 @@ Working-style preferences, not correctness rules (those stay as strict as writte
 
 | Preference | Consumed by |
 |---|---|
-| `preview_gate` | the front gate (DOCTRINE.md §7) in every feature-writing session; `/base:new-project` step 4 |
-| `ask_before_naming` | any session inventing user-facing names; `/base:new-project` Q1 |
+| `preview_gate` | the front gate (DOCTRINE.md §7) in every feature-writing session of this Sub. Not `/base:new-project`: its preview is unconditional, and no preferences file exists before the repo does |
+| `ask_before_naming` | any session inventing user-facing names in this Sub |
 | `proactive_writeback` | the write-back standing task (seeded CLAUDE.md doctrine-writeback) |
 | `post_verify_behavior` | verify runs in Sub sessions |
 | `session_git_workflow` | `references/concurrent-sessions.md` |

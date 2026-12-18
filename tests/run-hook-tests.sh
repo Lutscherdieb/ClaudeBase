@@ -1,9 +1,10 @@
 #!/bin/bash
 # ClaudeBase hook regression suite — this repo's own verify method.
 #
-# Every case below is a bug that was actually found by an adversarial fixture
-# pass (2026-08-10) against hooks that had already passed careful authoring
-# review, plus the happy paths those fixes must not break. Run from the repo
+# The suite began as the bugs an adversarial fixture pass (2026-08-10) found
+# in hooks that had already passed careful authoring review, plus the happy
+# paths those fixes must not break. Sections added later say where their cases
+# came from. Run from the repo
 # root: bash tests/run-hook-tests.sh   (writes tests/last-run.txt as evidence)
 #
 # Adding a case: a hook bug found in the wild gets a case here in the same
@@ -207,6 +208,11 @@ echo "== check-base-version.sh =="
 F="$(mkfixture ver "$(printf '%s' "$MANIFEST_DEFAULT" | python3 -c 'import json,sys; m=json.load(sys.stdin); m["last_synced_version"]="0.0.0"; print(json.dumps(m))')")"
 out="$(run_hook "$F" check-base-version.sh)"
 check "behind plugin version -> nudge" "$(printf '%s' "$out" | grep -q '/base:sync' && echo 0 || echo 1)" "no nudge"
+# The nudge used to say "Skills/hooks are already current", which is false
+# whenever the installed plugin lags the latest release — the one case this
+# hook cannot see (2026-12-18: installed 0.0.3, released 0.1.0).
+check "nudge does not claim the machinery is current" "$(printf '%s' "$out" | grep -qi 'already current' && echo 1 || echo 0)" "claims currency: '$out'"
+check "nudge points at /base:doctor for plugin staleness" "$(printf '%s' "$out" | grep -q '/base:doctor' && echo 0 || echo 1)" "no pointer: '$out'"
 F2="$(mkfixture ver-ahead "$(printf '%s' "$MANIFEST_DEFAULT" | python3 -c 'import json,sys; m=json.load(sys.stdin); m["last_synced_version"]="9.9.9"; print(json.dumps(m))')")"
 out="$(run_hook "$F2" check-base-version.sh)"
 check "ahead of plugin -> silent" "$([ -z "$out" ] && echo 0 || echo 1)" "false nudge"

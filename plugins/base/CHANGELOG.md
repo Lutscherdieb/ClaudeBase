@@ -7,6 +7,16 @@ This file ships inside the plugin so `/base:sync` can read it from the installed
 
 ## [Unreleased]
 
+Pre-existing findings from the 2026-12-18 cold test. Nothing `/base:sync` owns changes: a sync afterwards only advances `last_synced_version`.
+
+- `[plugin]` **Fix:** new-project no longer records a Q6 machine-local path in the committed manifest's `interview` block; the scaffold binds local paths into `references.local.json` and greps the new repo for machine paths before the first commit.
+- `[plugin]` new-project Q9 is stated, not asked: the preview gate is the project default, and relaxing it is a personal preference (`/base:repo-setup` step 4). The repo-setup preference table no longer names new-project as a consumer.
+- `[plugin]` new-project Q2 asks for direction notes (the `DIRECTION_NOTES` placeholder had no question); Q6 offers the in-repo location; registration is described once (scaffold-procedure step 6).
+- `[plugin]` `check-base-version` no longer says the skills/hooks "are already current"; it points at `/base:doctor` for plugin staleness.
+- `[plugin]` `/base:audit-framework` runs the release check before instantiating its templates.
+- `[plugin]` Seeded-once text (outside every `BASE:` region, so new Subs only): the REFERENCES.md intro names `/base:doctor` and `/base:repo-setup` without check or step numbers; it had pointed at the wrong doctor check. Existing Subs keep the old wording, which is harmless.
+- `[plugin]` Bump and migration rules have one home, DESIGN.md §4; `migrations/README.md` and sync's `region-rewrite.md` point there instead of restating them.
+
 ## [0.1.1] — 2026-12-18
 
 Five gaps found while scaffolding a Sub with `/base:new-project` on 2026-12-18. Plugin-internal only: no seed region changes, no `/base:sync` needed.
