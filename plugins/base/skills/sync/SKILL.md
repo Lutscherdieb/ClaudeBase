@@ -15,7 +15,7 @@ Only the **seeded** layer needs syncing: skills and hooks ride the plugin and ar
 
 ## Procedure
 
-1. **Freshen and compare.** Ask the user to run `/plugin marketplace update claudebase` (and `/reload-plugins`) if the session hasn't; read the installed version from `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` and `last_synced_version` from `.claude/base-manifest.json`. Equal → report "up to date" and stop (still mention any recorded divergences worth revisiting).
+1. **Freshen and compare.** Run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/lib/release-check.sh"` first: `status=behind` → stop and relay the update steps it prints on stderr (syncing against a stale plugin reports "up to date" while a newer seed exists); `status=unknown` → say the release check could not run and name the installed version being synced against. Then read the installed version from `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` and `last_synced_version` from `.claude/base-manifest.json`. Equal → report "up to date" and stop (still mention any recorded divergences worth revisiting).
 2. **Read the delta.** CHANGELOG entries and `migrations/<version>.md` files in `(last_synced, installed]`. They ship inside the plugin (`${CLAUDE_PLUGIN_ROOT}/CHANGELOG.md`, `${CLAUDE_PLUGIN_ROOT}/migrations/`); if absent from the cache, fall back to `gh api` on the ClaudeBase repo, and if that fails, proceed with region diffs alone and say so.
 3. **Compute the region diff** per `references/region-rewrite.md` → three buckets: clean updates, hand-edited regions, new regions/files.
 4. **Dry-run preview, then per-item approval** (the Agent OS "here's what will be kept vs. replaced, confirm?" affordance; batch-present, per-item approve so one adjustment doesn't re-litigate the rest):

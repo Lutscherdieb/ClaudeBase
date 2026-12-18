@@ -10,7 +10,9 @@ Read-only, always safe to run. Its one job besides reporting: **name every dorma
 ## Checks
 
 1. **Is this a Sub?** No `.claude/base-manifest.json` → say so, point to `/base:new-project` (fresh) or `docs/ADOPTION.md` in ClaudeBase (existing repo), stop.
-2. **Versions**: manifest `last_synced_version` vs installed plugin version (`${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`). Behind → `/base:sync`. Also report `base_version_at_creation` for context.
+2. **Versions**, two comparisons — neither implies the other:
+   - **Seeded files vs installed plugin**: manifest `last_synced_version` vs installed plugin version (`${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`). Behind → `/base:sync`. Also report `base_version_at_creation` for context.
+   - **Installed plugin vs latest Base release**: run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/lib/release-check.sh"` and report its line. `status=behind` → the machinery itself is stale, and the first comparison is measuring against an outdated yardstick: relay the update steps the script prints on stderr, then `/base:sync`. `status=unknown` → DORMANT(latest release could not be determined — offline, no git, or no release tag), not OK.
 3. **Toolchain for the machinery**: `python3` present? If not: list exactly which hooks are dormant (protect-references, check-doc-freshness, check-verify, regen-auto-regions) → `/base:repo-setup` step 2. `gh` present? If not: promote degrades to manual-PR mode.
 4. **Modules**: print each flag; for every `false`, one line on what's off and why that's visible-by-design (e.g. `references: false` = the documented escape hatch is active — should it still be?).
 5. **Doc freshness snapshot**: run the same computation as `check-doc-freshness` (doc_map vs session/worktree changes) and additionally a full-tree staleness pass: for each doc_map row, newest mtime under sources vs doc mtime. Stale pairs → the doc + the change that outran it.

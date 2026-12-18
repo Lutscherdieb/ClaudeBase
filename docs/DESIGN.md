@@ -46,7 +46,7 @@ Semver on `plugins/base/.claude-plugin/plugin.json`:
 - **MINOR** — new skill/hook/reference, or any seed region rev bump / new seed file; Subs run `/base:sync`.
 - **MAJOR** — manifest schema bump, marker-grammar change, or any judgment-requiring migration; `plugins/base/migrations/<version>.md` is mandatory and sync surfaces it as explicit tasks, never auto-runs it.
 
-CHANGELOG entries are tagged `[plugin]` or `[seed:<region-id>]` so sync can render "what you'll get." Forward pipe: marketplace auto-update / `/plugin marketplace update claudebase` + `/reload-plugins`. Backward pipe: `/base:promote` PRs, merged via the Base-side `base-release` skill (which also bumps, tags `v<semver>`, and reports affected Subs from the registry).
+CHANGELOG entries are tagged `[plugin]` or `[seed:<region-id>]` so sync can render "what you'll get." Forward pipe: a plugin update on each machine — refreshing the marketplace alone leaves the installed plugin at its version, and auto-update is off by default for third-party marketplaces. **Treat the forward pipe as manual, and check it instead of assuming it**: `hooks/lib/release-check.sh` compares the installed plugin with the highest `v<semver>` tag on the Base repo (so a release whose tag never reached the remote is invisible to it — `base-release` step 6 verifies the push) and prints the update steps, of which it is the single home. Every path that reads the seed or measures against the installed version runs it first: `/base:new-project` step 1 and `/base:sync` step 1 stop when behind, `/base:doctor` check 2 reports it, and the adoption path (`docs/ADOPTION.md` step 1) inherits new-project's. `check-base-version` cannot stand in for it — it compares a Sub's manifest with the *installed* plugin, so a plugin that never updates looks permanently current (evidence: the marketplace clone was last refreshed 2026-08-10 and the cache still held only 0.0.3 on 2026-12-18, 26 days after 0.1.0 was tagged; no auto-update had run). Backward pipe: `/base:promote` PRs, merged via the Base-side `base-release` skill (which also bumps, tags `v<semver>`, and reports affected Subs from the registry).
 
 ## 5. Hook conventions (all hooks in `plugins/base/hooks/`)
 
@@ -76,6 +76,8 @@ Eight shell hooks in `plugins/base/hooks/` plus one inline `prompt` hook (commit
 | `check-verify` | Stop | Sub + `modules.verify` + command+evidence set | source (minus exempt) newer than evidence → name the command | nudge |
 | `check-skill-cold-test` | Stop | Sub or Base | new skill/doc .md, or ≥6 changed lines → scoped `/base:doc-audit` | nudge |
 | `check-lesson-tagging` | Stop | learning-log exists | new entries missing `scope:`/`applications:` | nudge |
+
+`hooks/lib/` holds what the hooks share (`common.sh`, `manifest.py`) plus `release-check.sh`, which is **not a hook**: nothing wires it, because it needs the network. Skills call it on demand (§4).
 
 ## 7. Repo detection
 

@@ -7,6 +7,14 @@ This file ships inside the plugin so `/base:sync` can read it from the installed
 
 ## [Unreleased]
 
+Five gaps found while scaffolding a Sub with `/base:new-project` on 2026-12-18. Plugin-internal only: no seed region changes, no `/base:sync` needed.
+
+- `[plugin]` **Fix:** `/base:new-project` now stops before the interview when the installed plugin is behind the latest Base release (new step 1; later steps renumbered). New helper `hooks/lib/release-check.sh` compares the installed version with the highest `v<semver>` tag; `/base:doctor` check 2 reports the same comparison and `/base:sync` step 1 stops on it; the helper prints the update steps (a marketplace refresh alone does not update an installed plugin). The check exists only from this release on: update every machine by hand once. The installed plugin had stayed at 0.0.3 for 26 days after 0.1.0 and nothing noticed.
+- `[plugin]` new-project Q4 preflights every declared tool (`<tool> --version`) and the machinery's own tools during the interview and shows the result in the preview. A Node toolchain had been accepted on a machine with neither `node` nor `npm`.
+- `[plugin]` new-project Q5 asks whether the evidence artifact is committed; a raw tool report with machine paths is gitignored instead (a Vitest JSON report carries absolute paths; rule added to DOCTRINE.md §6, seed excerpt unchanged).
+- `[plugin]` new-project Q3 gains the `game` profile; the profile names what the project is, not the technology it runs on.
+- `[plugin]` Scaffold smoke test: step 5c binds Q6's local paths first and runs only for a path-bound reference; a sub-step that cannot run is reported as "not exercised" in the hand-off instead of counting as passed; step 5a spells out the full `manifest.py` call.
+
 ## [0.1.0] — 2026-11-22
 
 MINOR: seed region revs plus a new region. Migration notes: `migrations/0.1.0.md` (divergence cleanup, harvested log entries). Harvested from the CardGenerator, ForgeModding and DixitGenerator learning logs on 2026-11-22.

@@ -73,3 +73,43 @@ Append-only harvest index for Base itself. Same rules as a Sub's log (see `plugi
 - home: plugins/base/seed/.claude/learning-log.md.tmpl (entry shape) + plugins/base/skills/promote/SKILL.md step 1
 - evidence: the first real promotion scan reported the seed template's own example entry as a promotion-ready candidate, because the template's `scope: generic` / `status: candidate` / two-date `applications:` line matched the scan exactly (2026-08-11).
 - applications: 2026-08-11
+
+## 2026-12-18 — compare-installed-copy-with-latest-release
+- scope: generic
+- status: candidate
+- rule: Before a tool generates anything from its own installed copy (templates, procedures, schemas), compare the installed version with the latest release and stop when it is behind; report an unreachable release source as unknown, never as current.
+- home: docs/DESIGN.md §4 (forward pipe) + plugins/base/hooks/lib/release-check.sh; called from plugins/base/skills/new-project/SKILL.md step 1, plugins/base/skills/sync/SKILL.md step 1, plugins/base/skills/doctor/SKILL.md check 2
+- evidence: the installed plugin was 0.0.3 on 2026-12-18 while 0.1.0 had been tagged on 2026-11-22; the marketplace clone was last refreshed 2026-08-10. `/base:new-project` ran from the 0.0.3 cache, whose seed still carried the `enabledPlugins` array that Claude Code rejects. `check-base-version` stayed silent because it compares the manifest with the installed plugin only.
+- applications: 2026-12-18
+
+## 2026-12-18 — preflight-a-tool-when-it-is-declared
+- scope: generic
+- status: candidate
+- rule: Check that a declared tool exists (`<tool> --version`, run it yourself) at the moment it is declared, not when the first command that needs it fails.
+- home: plugins/base/skills/new-project/references/interview.md Q4 + plugins/base/skills/new-project/SKILL.md step 4 (preview shows the result)
+- evidence: interview Q4 accepted a Node toolchain on a machine with neither `node` nor `npm`; the only preflight lived in `/base:repo-setup` step 2, which runs after the repo exists (2026-12-18).
+- applications: 2026-12-18
+
+## 2026-12-18 — report-the-check-that-could-not-run
+- scope: generic
+- status: candidate
+- rule: Report a test step whose precondition is absent as "not exercised: <reason>" — never fold it into "passed", and never invent an input to make it run.
+- home: plugins/base/skills/new-project/references/scaffold-procedure.md step 5 (lead-in + 5c) + plugins/base/skills/new-project/SKILL.md step 7
+- evidence: smoke test 5c pipes a write inside a declared reference into `protect-references.sh`; with a URL-only reference `manifest.py readonly-paths` prints nothing, so there was no path to pipe and the procedure had no word for that case (2026-12-18).
+- applications: 2026-12-18
+
+## 2026-12-18 — decide-evidence-tracking-from-the-file
+- scope: generic
+- status: candidate
+- rule: Decide whether a verify evidence artifact is committed by inspecting one real run's output for machine paths; commit only a summary that is path-free by construction, and gitignore raw tool reports.
+- home: docs/DOCTRINE.md §6 (generator not yours to fix) + plugins/base/skills/new-project/references/interview.md Q5
+- evidence: a Vitest JSON report carries an absolute path per test file (2026-12-18); a verify log was committed with an absolute output path for 6 commits in another Sub (2026-09-23). Q5 asked for the evidence artifact without asking whether it is tracked.
+- applications: 2026-12-18
+
+## 2026-12-18 — profile-names-the-project-not-the-tech
+- scope: project
+- status: candidate
+- rule: Pick the interview profile by what the project is, not by the technology it runs on; record `other` when nothing fits instead of the nearest wrong fit.
+- home: plugins/base/skills/new-project/references/interview.md Q3 (new `game` profile)
+- evidence: a browser roguelike was registered with profile `web` because Q3 offered no entry for a standalone game (2026-12-18).
+- applications: 2026-12-18

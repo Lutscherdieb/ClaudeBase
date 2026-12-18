@@ -6,6 +6,8 @@
 
 ## Step 1 — retrofit interview
 
+Before anything else, run the plugin freshness check exactly as `/base:new-project` step 1 does, and stop when the installed plugin is behind: steps 3-5 compare the repo against the *installed* seed and hooks, so a stale plugin means harvesting and wrapping against an outdated Base.
+
 Run `/base:new-project`'s question set in **derive-then-confirm** mode: read the repo and propose each answer, ask the user to correct rather than to author. Most answers already exist somewhere:
 
 | Interview question | Where the answer usually already lives |

@@ -27,7 +27,7 @@ Summarize as a short checklist, not command dumps: is this a git repo (remote? c
 | `python3` | `lib/manifest.py` — the one manifest parser | **without it these hooks are dormant**: protect-references, check-doc-freshness, check-verify, regen-auto-regions (doctor names this too). Install python3; there is no fallback parser by design (one parser, DESIGN.md §5) |
 | `gh` (optional) | promote-PRs, repo creation | manual fallback: push a branch + open the PR in the browser |
 | `jq` (optional) | nicer hook JSON emission | sed fallback built into every hook; nothing breaks |
-| manifest `toolchain` entries | the project's own build/verify | check each (`<tool> --version`); missing ones block the verify gate, say so plainly |
+| manifest `toolchain` entries | the project's own build/verify | check each (`<tool> --version`); missing ones block the verify gate, say so plainly. `/base:new-project` Q4 runs this same check at declaration time — a fresh clone on another machine still needs it here |
 
 ## Step 3 — bind reference paths
 
@@ -57,7 +57,7 @@ Working-style preferences, not correctness rules (those stay as strict as writte
 
 | Preference | Consumed by |
 |---|---|
-| `preview_gate` | the front gate (DOCTRINE.md §7) in every feature-writing session; `/base:new-project` step 3 |
+| `preview_gate` | the front gate (DOCTRINE.md §7) in every feature-writing session; `/base:new-project` step 4 |
 | `ask_before_naming` | any session inventing user-facing names; `/base:new-project` Q1 |
 | `proactive_writeback` | the write-back standing task (seeded CLAUDE.md doctrine-writeback) |
 | `post_verify_behavior` | verify runs in Sub sessions |

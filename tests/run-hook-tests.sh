@@ -211,6 +211,56 @@ F2="$(mkfixture ver-ahead "$(printf '%s' "$MANIFEST_DEFAULT" | python3 -c 'impor
 out="$(run_hook "$F2" check-base-version.sh)"
 check "ahead of plugin -> silent" "$([ -z "$out" ] && echo 0 || echo 1)" "false nudge"
 
+echo "== lib/release-check.sh =="
+# The installed plugin sat at 0.0.3 for 26 days after 0.1.0 was released and
+# nothing noticed, so /base:new-project seeded from the stale copy
+# (2026-12-18). The helper reads the plugin.json two levels above itself, so
+# each case runs a COPY inside a fake plugin tree: that pins "installed" and
+# exercises the homepage-derived default repo instead of the override.
+RELREPO="$TMPROOT/relrepo"; mkdir -p "$RELREPO"
+( cd "$RELREPO"
+  git init -q -b master; git config user.email t@t.t; git config user.name t
+  printf 'x\n' > f; git add f >/dev/null 2>&1; git commit -qm init >/dev/null 2>&1
+  # v0.2.0 is the lexical maximum, v0.10.0 the real one; the pre-release and
+  # the non-semver tag are not releases.
+  # v0.10.0 is ANNOTATED, as base-release mandates: its peeled ^{} ref must
+  # not be read as a second tag.
+  for t in v0.0.9 v0.2.0 v0.11.0-rc1 vnext; do git tag "$t"; done
+  git tag -a v0.10.0 -m "base 0.10.0" )
+NOTAGS="$TMPROOT/relrepo-notags"; mkdir -p "$NOTAGS"
+( cd "$NOTAGS"
+  git init -q -b master; git config user.email t@t.t; git config user.name t
+  printf 'x\n' > f; git add f >/dev/null 2>&1; git commit -qm init >/dev/null 2>&1
+  git tag vnext )
+relcheck() { # relcheck <installed-version> <homepage> [override-arg] -> line; rc in $?
+  local d="$TMPROOT/fakeplugin-$1"
+  mkdir -p "$d/hooks/lib" "$d/.claude-plugin"
+  cp "$LIB/release-check.sh" "$LIB/common.sh" "$d/hooks/lib/"
+  printf '{"name":"base","version":"%s","author":{"url":"https://example.invalid/someone"},"homepage":"%s"}\n' "$1" "$2" > "$d/.claude-plugin/plugin.json"
+  if [ "$#" -ge 3 ]; then bash "$d/hooks/lib/release-check.sh" "$3"; else bash "$d/hooks/lib/release-check.sh"; fi
+}
+out="$(relcheck 0.5.0 "$RELREPO" 2>/dev/null)"; rc=$?
+check "behind: numeric max tag, pre-release skipped" "$([ "$out" = "installed=0.5.0 latest=0.10.0 status=behind" ] && [ "$rc" = "1" ] && echo 0 || echo 1)" "got '$out' exit $rc"
+err="$(relcheck 0.5.0 "$RELREPO" 2>&1 >/dev/null)"
+check "behind: update steps on stderr name the plugin update" "$(printf '%s' "$err" | grep -q 'claude plugin update base@claudebase' && echo 0 || echo 1)" "stderr: '$err'"
+err="$(relcheck 0.10.0 "$RELREPO" 2>&1 >/dev/null)"
+check "current: stderr stays empty" "$([ -z "$err" ] && echo 0 || echo 1)" "stderr: '$err'"
+out="$(relcheck 0.10.0 "$RELREPO" 2>/dev/null)"; rc=$?
+check "equal to latest tag -> current, exit 0" "$([ "$out" = "installed=0.10.0 latest=0.10.0 status=current" ] && [ "$rc" = "0" ] && echo 0 || echo 1)" "got '$out' exit $rc"
+out="$(relcheck 0.10.1 "$RELREPO" 2>/dev/null)"; rc=$?
+check "unreleased dev version -> ahead, exit 0" "$([ "$out" = "installed=0.10.1 latest=0.10.0 status=ahead" ] && [ "$rc" = "0" ] && echo 0 || echo 1)" "got '$out' exit $rc"
+out="$(relcheck 0.5.0 "$TMPROOT/no-such-repo" 2>/dev/null)"; rc=$?
+check "unreachable repo -> unknown, exit 2 (never a pass)" "$([ "$out" = "installed=0.5.0 latest=unknown status=unknown" ] && [ "$rc" = "2" ] && echo 0 || echo 1)" "got '$out' exit $rc"
+out="$(relcheck 0.5.0 "$NOTAGS" 2>/dev/null)"; rc=$?
+check "repo without a release tag -> unknown, exit 2" "$([ "$out" = "installed=0.5.0 latest=unknown status=unknown" ] && [ "$rc" = "2" ] && echo 0 || echo 1)" "got '$out' exit $rc"
+out="$(relcheck 0.5.0 "" 2>/dev/null)"; rc=$?
+check "plugin.json without a homepage -> unknown, exit 2" "$([ "$out" = "installed=0.5.0 latest=unknown status=unknown" ] && [ "$rc" = "2" ] && echo 0 || echo 1)" "got '$out' exit $rc"
+mkdir -p "$TMPROOT/fakeplugin-nojson/hooks/lib"; cp "$LIB/release-check.sh" "$LIB/common.sh" "$TMPROOT/fakeplugin-nojson/hooks/lib/"
+out="$(bash "$TMPROOT/fakeplugin-nojson/hooks/lib/release-check.sh" 2>/dev/null)"; rc=$?
+check "missing plugin.json -> unknown, exit 2" "$([ "$out" = "installed=unknown latest=unknown status=unknown" ] && [ "$rc" = "2" ] && echo 0 || echo 1)" "got '$out' exit $rc"
+out="$(relcheck 0.5.0 "$TMPROOT/no-such-repo" "$RELREPO" 2>/dev/null)"; rc=$?
+check "argument overrides the homepage" "$([ "$out" = "installed=0.5.0 latest=0.10.0 status=behind" ] && [ "$rc" = "1" ] && echo 0 || echo 1)" "got '$out' exit $rc"
+
 echo "== POSIX-path references (Windows) =="
 # A reference bound from a Git Bash session records a POSIX path ("/tmp/spec",
 # "/c/Users/me/spec"). Windows Python resolves those against the CURRENT DRIVE,
@@ -271,6 +321,32 @@ for f in "$HOOKS"/*.sh; do
   grep -q "$b" "$HOOKS/hooks.json" || unwired="$unwired $b"
 done
 check "every shipped hook script is wired" "$([ -z "$unwired" ] && echo 0 || echo 1)" "unwired:$unwired"
+
+# Skills dispatch plugin files by path too (`${CLAUDE_PLUGIN_ROOT}/hooks/lib/
+# release-check.sh`, the seed dir, plugin.json). A renamed file would leave the
+# suite green and the skills broken, so every such path named in a skill must
+# resolve inside the plugin (cold-test finding 2026-12-18).
+out="$(python3 - "$REPO/plugins/base" <<'PY'
+import os, re, sys
+root = sys.argv[1]
+bad, seen = [], 0
+for d, _, files in os.walk(os.path.join(root, "skills")):
+    for f in files:
+        if not f.endswith(".md"):
+            continue
+        p = os.path.join(d, f)
+        text = open(p, encoding="utf-8").read()
+        for m in re.findall(r'\$\{CLAUDE_PLUGIN_ROOT\}/([A-Za-z0-9_./-]+)', text):
+            seen += 1
+            if not os.path.exists(os.path.join(root, m.rstrip("/."))):
+                bad.append(f"{os.path.relpath(p, root)} -> {m}")
+if bad:
+    print("unresolved: " + "; ".join(sorted(set(bad))))
+elif seen == 0:
+    print("no ${CLAUDE_PLUGIN_ROOT} path found in any skill (pattern broken?)")
+PY
+)"
+check "every plugin-root path named in a skill resolves" "$([ -z "$out" ] && echo 0 || echo 1)" "$out"
 
 # The commit-brevity prompt lives in two places (plugin hooks.json for Subs,
 # Base's own settings.json because Base does not install its own plugin —
