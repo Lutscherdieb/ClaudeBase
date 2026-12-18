@@ -2,8 +2,8 @@
 
 {{ONE_LINE_GOAL}}
 
-<!-- BASE:doctrine-header:v2 START -->
-This repo was created from **ClaudeBase** (the version at creation, and the last synced one, are recorded in `.claude/base-manifest.json`). The generic machinery — setup, audits, sync, harvest — arrives via the `base` plugin and updates with it; this file and the other seeded docs are owned by this project, except the `BASE:` marker regions, which `/base:sync` maintains (never hand-edit inside them — needing to is a missing-interview-question bug in Base, file it as a lesson). `/base:doctor` shows status. No personal data in version control: no real names, emails, machine-specific absolute paths, or session IDs — machine-local state lives in gitignored `*.local.*` files. Any generator whose output is committed (verify evidence, reports) prints repo-relative paths. Fix the generator, not just its output, and grep the tracked files for drive letters and home directories before a push.
+<!-- BASE:doctrine-header:v3 START -->
+This repo was created from **ClaudeBase** (the version at creation, and the last synced one, are recorded in `.claude/base-manifest.json`). The generic machinery — setup, audits, sync, harvest — arrives via the `base` plugin and updates with it; this file and the other seeded docs are owned by this project, except the `BASE:` marker regions, which `/base:sync` maintains (never hand-edit inside them — needing to is a missing-interview-question bug in Base, file it as a lesson). `/base:doctor` shows status. No personal data in version control: no real names, emails, machine-specific absolute paths, or session IDs — machine-local state lives in gitignored `*.local.*` files. Any generator whose output is committed (verify evidence, reports) prints repo-relative paths. Fix the generator, not just its output; when the generator is not yours to fix (a test runner's report, a captured tool log), gitignore its output instead of committing it. Grep the tracked files for drive letters and home directories before a push.
 <!-- BASE:END -->
 
 ## What this project is
@@ -52,6 +52,16 @@ The user reads this project's state through the docs named in PROJECT.md's docum
 Every change inside the manifest's `source_globs` ends with the verify method from PROJECT.md actually run and its output checked before being reported as done — silent breakage is common and doesn't always error loudly. Proportionality: changes matching `verify.exempt_patterns` (pure docs/wording) skip this, but a mixed edit that also touches source doesn't. Evidence standard for any claim written back: `file:line`, the exact error text (the next person greps for that string), and sample size N when the conclusion rests on frequency.
 
 **A check counts as evidence only after you have seen it fail.** Every drift check, linter or grep gate asks the source of truth (registry, spec module, manifest) for the objects and values it checks when it runs. It never carries its own literal list, and it reads code with comments and docstrings stripped. Before you trust it, plant the forbidden value in code (the check must fail and name it) and the same text in a comment or template (the check must pass). An exit code from a check never seen to fail on a planted positive proves nothing.
+<!-- BASE:END -->
+
+<!-- BASE:doctrine-gates:v1 START -->
+## Gates: preview before writing, approval before fixing
+
+**At session start, read `.claude/preferences.local.md` if it exists** (gitignored, written by `/base:repo-setup`): it records how this person wants the working-style defaults applied. Without the file, the rules below and `/base:repo-setup`'s recommended options apply. A preference changes how and when you ask, never whether a rule in this file holds.
+
+- **Preview-and-approve.** Before writing a new design or feature, show what will be built — derived from the implementation actually planned, not paraphrased from the request — and wait for an explicit OK. Present as a batch, approve per item. PROJECT.md's quality bars say what counts as gate-worthy in this project and what counts as approval.
+- **Escalate when simple turns complex.** Stop and say so instead of quietly building the complex thing — always, whatever the preferences say.
+- **Audit findings are questions, not edits.** A deviation may be deliberate: report findings, get per-item approval, then fix.
 <!-- BASE:END -->
 
 <!-- BASE:tooling:v1 START -->

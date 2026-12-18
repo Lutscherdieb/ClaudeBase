@@ -25,8 +25,10 @@ For each region in a seeded file, compare three things: seed `rev` (what Base sh
 | equal | **no** | **hand-edited, no update pending** | report as a standing divergence; offer to restore or to record it |
 | newer | yes | **clean update** | mechanical rewrite |
 | newer | **no** | **conflict** | show both versions; overwrite / keep-as-divergence / manual merge |
-| region absent in Sub | — | **new region** | propose insertion, with the anchor Base uses (after the named heading, or at end of file if the anchor is gone — never guess silently, ask) |
+| region absent in Sub | — | **new region** | propose insertion at the position derived below |
 | region absent in seed | — | **retired region** | propose removal, quoting the changelog line that retired it |
+
+**Where a new region goes** is derived from the seed template, never from CHANGELOG prose: insert it, markers included, directly after the nearest region that precedes it in the seed file *and exists in the Sub* — which puts it before the next seed region the Sub has. Several new regions in one sync are inserted in seed order, so the result matches the seed's order whatever version the Sub comes from. If no seed region precedes it in the Sub (the neighbours were removed), show the seed's neighbourhood and ask where it should go — never guess silently. Inserting a region changes nothing in the surrounding project text.
 
 A region listed in the manifest's `divergences` is skipped by default and shown once as "still diverged (reason)", so a deliberate deviation doesn't re-ask every sync.
 

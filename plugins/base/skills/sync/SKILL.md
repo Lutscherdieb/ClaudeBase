@@ -26,12 +26,12 @@ Only the **seeded** layer needs syncing: skills and hooks ride the plugin and ar
    | README.md | readme-footer v1 | keep (divergent) | hand-edited here |
 
    Judgment-requiring migration steps are listed as **explicit tasks for the user**, never auto-executed.
-5. **Apply approved items only**, strictly inside markers; new seeded files are written only if absent.
-6. **Bookkeeping**: update `region_state` (rev + fresh hash) for every rewritten region, set `last_synced_version`, and append any kept hand-edit to `divergences` with its reason. **Every kept divergence also gets a `scope: generic` learning-log entry** — "the Base region didn't fit because X" is a missing-option bug report against Base (DOCTRINE.md §2), and that's how it reaches `/base:promote`.
+5. **Apply approved items only**, strictly inside markers; a new region is inserted whole, markers included, at the position `references/region-rewrite.md` derives; new seeded files are written only if absent.
+6. **Bookkeeping**: update `region_state` (rev + fresh hash) for every rewritten or inserted region, set `last_synced_version`, and append any kept hand-edit to `divergences` with its reason. **Every kept divergence also gets a `scope: generic` learning-log entry** — "the Base region didn't fit because X" is a missing-option bug report against Base (DOCTRINE.md §2), and that's how it reaches `/base:promote`.
 7. **Post-gate**: scoped `/base:doc-audit` cold test over the changed docs, then commit (subject like `Sync seeded files to Base v<version>`).
 
 ## Rules
 
-- **Never write outside a `BASE:` region or an owned key-path** in a *document*. Everything else in a seeded file is project-owned — that boundary is what makes running this safe at all. The one file sync also writes is `.claude/base-manifest.json`, and only its bookkeeping fields (`region_state`, `last_synced_version`, `divergences`): that file is the mechanism's own ledger, not project prose.
+- **Never write outside a `BASE:` region or an owned key-path** in a *document*. Everything else in a seeded file is project-owned — that boundary is what makes running this safe at all. The one addition sync makes to project-owned text is a new region inserted whole at its derived position; it never alters what is already there. The one file sync also writes is `.claude/base-manifest.json`, and only its bookkeeping fields (`region_state`, `last_synced_version`, `divergences`): that file is the mechanism's own ledger, not project prose.
 - **Never edit `region_state` by hand** to make a diff go away: it is the record of what Base actually last wrote, and faking it makes every future sync lie about what the Sub has.
 - A region the Sub hand-edited is a **question, not an overwrite** — offer overwrite / keep-as-divergence / manual merge, and default to keeping the user's content when unsure.

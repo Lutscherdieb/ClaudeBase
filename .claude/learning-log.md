@@ -121,3 +121,11 @@ Append-only harvest index for Base itself. Same rules as a Sub's log (see `plugi
 - home: plugins/base/skills/new-project/references/interview.md (`INTERVIEW_JSON`) + plugins/base/skills/new-project/references/scaffold-procedure.md step 2 (second Verify)
 - evidence: the interview recorded "all raw answers verbatim" into the committed manifest while Q6 collects a machine-local reference path — the same interview that applies DOCTRINE.md §6 to the evidence file. Found by the cold test before any Sub leaked a path: the five registered Subs' manifests were grepped and are clean (2026-12-18).
 - applications: 2026-12-18
+
+## 2026-12-18 — a-personal-file-needs-a-shared-pointer
+- scope: generic
+- status: candidate
+- rule: When behaviour depends on a personal, gitignored file, name that file and when to read it in a shared, versioned file every session loads; a personal file nothing points at is never read.
+- home: docs/DOCTRINE.md §6 + plugins/base/seed/CLAUDE.md.tmpl (`BASE:doctrine-gates`)
+- evidence: `/base:repo-setup` wrote five preferences into `.claude/preferences.local.md` and listed a consumer for each, but no seeded file mentioned the path; grep found it only in repo-setup, concurrent-sessions.md and interview.md, all plugin-side (cold test, 2026-12-18).
+- applications: 2026-12-18

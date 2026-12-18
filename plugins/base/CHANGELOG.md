@@ -7,6 +7,15 @@ This file ships inside the plugin so `/base:sync` can read it from the installed
 
 ## [Unreleased]
 
+MINOR: one seed region rev and one new region. No migration notes: `/base:sync` applies both, and no existing Sub has to take a manual step.
+
+- `[seed:doctrine-gates]` v1 (new region, inserted after `doctrine-verify`, before `tooling`): the front gate (preview-and-approve, escalate when simple turns complex), "audit findings are questions", and the instruction to read gitignored `.claude/preferences.local.md` before applying a working-style default (DOCTRINE.md §6–§7). Until now no seeded file mentioned that preferences file. A gate line a project already keeps in PROJECT.md stays where it says what is gate-worthy or what counts as approval there; a line that only says the gate "is on" now restates the region and can be reworded to a scope line (optional hand fix).
+- `[seed:doctrine-header]` v3: when the generator of a committed file is not yours to fix, gitignore its output instead of committing it (DOCTRINE.md §6).
+- `[plugin]` new-project Q9 writes only the gate's project scope into PROJECT.md; the gate itself comes from `BASE:doctrine-gates`. `/base:repo-setup` names that region as what makes sessions read the preferences file.
+- `[plugin]` `/base:sync` derives where a new region goes from the seed's order (after the nearest preceding seed region the Sub has), so two new regions in one sync land in seed order; `migrations/0.1.0.md` step 2 is reworded to match.
+- `[plugin]` `/base:repo-setup`: the alternative to proactive write-back is "name the lesson and ask first", not "only on request" — a preference changes how a session asks, not whether the write-back rule holds.
+- `[plugin]` `/base:promote` names where the bump rules live (DESIGN.md §4 in the Base checkout).
+
 ## [0.1.2] — 2026-12-18
 
 Pre-existing findings from the 2026-12-18 cold test. Nothing `/base:sync` owns changes: a sync afterwards only advances `last_synced_version`.
@@ -45,3 +54,4 @@ MINOR: seed region revs plus a new region. Migration notes: `migrations/0.1.0.md
 
 - `[plugin]` Initial machinery: 8 skills (new-project, repo-setup, sync, promote, doc-audit, audit-framework, skill-author, doctor); 8 shell hooks plus the inline commit-brevity prompt hook (9 wired entries) and the shared `hooks/lib`; hook regression suite.
 - `[seed:*]` Initial seed: CLAUDE.md (5 doctrine regions), PROJECT.md constitution, REFERENCES.md ground-truth registry, README (footer region), .gitignore, docs/ARCHITECTURE.md, .claude/settings.json, .claude/base-manifest.json, .claude/learning-log.md.
+- `[seed:doctrine-docs]` ships at v2 in this first release: the region was revised once before it (2026-08-11), so no Sub ever held v1.

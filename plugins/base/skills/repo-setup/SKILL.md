@@ -41,7 +41,7 @@ Working-style preferences, not correctness rules (those stay as strict as writte
 
 1. **Preview-and-approve gate** — "Show the derived design/spec and wait for an explicit OK before writing any new feature (Recommended)" vs. "implement, then show me."
 2. **Naming check-ins** — "Always ask before inventing a user-facing name/identifier (Recommended)" vs. "pick something reasonable."
-3. **Proactive write-back** — "Write learnings back into docs/skills/log unprompted after a task lands (Recommended)" vs. "only on request."
+3. **Proactive write-back** — "Write learnings back into docs/skills/log unprompted after a task lands (Recommended)" vs. "name the lesson and ask me before writing it back." Either way the lesson is never dropped silently: a preference changes how and when a session asks, not whether the write-back rule holds (DOCTRINE.md §6).
 4. **Post-verify behavior** — "Leave the app/server/game running after a clean verify so I can test manually (Recommended)" vs. "shut it down."
 5. **Concurrent-session workflow** (only if git mode ≥ local-git) — "Isolate a second session into its own worktree+branch with a gated merge-back (Recommended)" vs. "always edit the main tree." Only kicks in on a real concurrency signal; solo sessions unaffected.
 
@@ -55,9 +55,11 @@ Working-style preferences, not correctness rules (those stay as strict as writte
 - session_git_workflow: worktree-gated | off
 ```
 
+Sessions learn that this file exists from the seeded CLAUDE.md `BASE:doctrine-gates` region, which tells them to read it before applying a working-style default. A Sub whose CLAUDE.md lacks that region (seeded before Base 0.2.0 and not yet synced) reads none of these — `/base:sync` adds it.
+
 | Preference | Consumed by |
 |---|---|
-| `preview_gate` | the front gate (DOCTRINE.md §7) in every feature-writing session of this Sub. Not `/base:new-project`: its preview is unconditional, and no preferences file exists before the repo does |
+| `preview_gate` | the front gate (`BASE:doctrine-gates`) in every feature-writing session of this Sub. Not `/base:new-project`: its preview is unconditional, and no preferences file exists before the repo does |
 | `ask_before_naming` | any session inventing user-facing names in this Sub |
 | `proactive_writeback` | the write-back standing task (seeded CLAUDE.md doctrine-writeback) |
 | `post_verify_behavior` | verify runs in Sub sessions |

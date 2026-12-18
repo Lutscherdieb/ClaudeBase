@@ -388,6 +388,84 @@ elif ep.get("base@claudebase") is not True:
 ' "$REPO/plugins/base/seed/.claude/settings.json.tmpl" 2>&1)"
 check "seed settings.json: enabledPlugins is an object with base@claudebase" "$([ -z "$out" ] && echo 0 || echo 1)" "$out"
 
+# "The seed and the doctrine must not drift" (CLAUDE.md): any edit to a BASE
+# region bumps its v<rev> and gets a `[seed:<region-id>]` CHANGELOG line in the
+# same edit. Derived, not listed: each seed region is compared with its copy
+# at the latest release tag. New region -> needs its changelog line; changed
+# content -> needs a higher rev AND its changelog line. Without any release tag
+# (a tagless clone) only the changelog half can be checked, for revs above 1.
+# The first version of this check skipped v1 regions and so could not see a
+# new region at all (cold-test finding 2026-12-18).
+out="$(python3 - "$REPO" "$REPO/plugins/base" <<'PY'
+import os, re, subprocess, sys
+repo, root = sys.argv[1], sys.argv[2]
+RX = re.compile(r"<!-- BASE:([a-z0-9.-]+):v(\d+) START -->\n(.*?)\n?<!-- BASE:END -->", re.S)
+def regions(text):
+    return {rid: (int(rev), body) for rid, rev, body in RX.findall(text.replace("\r\n", "\n"))}
+def git(*a):
+    try:
+        r = subprocess.run(["git", "-C", repo, *a], capture_output=True)
+        return r.stdout.decode("utf-8", "replace") if r.returncode == 0 else ""
+    except OSError:
+        return ""
+tags = [t for t in git("tag", "-l", "v*").split() if re.fullmatch(r"v\d+\.\d+\.\d+", t)]
+tags.sort(key=lambda t: tuple(int(x) for x in t[1:].split(".")))
+base = tags[-1] if tags else None
+log = open(os.path.join(root, "CHANGELOG.md"), encoding="utf-8").read().splitlines()
+def logged(rid, rev):
+    want = re.compile(rf"\bv{rev}\b")
+    return any(f"[seed:{rid}]" in line and want.search(line) for line in log)
+problems, seen = [], 0
+for d, _, files in os.walk(os.path.join(root, "seed")):
+    for f in files:
+        p = os.path.join(d, f)
+        now = regions(open(p, encoding="utf-8", errors="replace").read())
+        rel = os.path.relpath(p, repo).replace(os.sep, "/")
+        old = regions(git("show", f"{base}:{rel}")) if base else {}
+        for rid, (rev, body) in now.items():
+            seen += 1
+            if base and rid not in old:
+                if not logged(rid, rev):
+                    problems.append(f"new region {rid} v{rev} has no [seed:{rid}] changelog line")
+            elif base and body != old[rid][1]:
+                if rev <= old[rid][0]:
+                    problems.append(f"{rid} changed since {base} but is still v{rev}")
+                elif not logged(rid, rev):
+                    problems.append(f"{rid} v{rev} has no [seed:{rid}] changelog line")
+            elif rev > 1 and not logged(rid, rev):
+                problems.append(f"{rid} v{rev} has no [seed:{rid}] changelog line")
+if problems:
+    print("; ".join(problems))
+elif seen == 0:
+    print("no BASE region found in the seed (pattern broken?)")
+PY
+)"
+check "seed regions: every edit is bumped and has its [seed:<id>] changelog line" "$([ -z "$out" ] && echo 0 || echo 1)" "$out"
+
+# A personal file nobody is told to read does nothing (DOCTRINE.md §6): every
+# gitignored .claude/*.local.md a skill has the user write must be named in a
+# seeded file, which is the only shared text every Sub session loads.
+# (.local.json files are read by the skill or hook that owns them.)
+out="$(python3 - "$REPO/plugins/base" <<'PY'
+import os, re, sys
+root = sys.argv[1]
+def read_all(sub):
+    out = []
+    for d, _, files in os.walk(os.path.join(root, sub)):
+        for f in files:
+            out.append(open(os.path.join(d, f), encoding="utf-8", errors="replace").read())
+    return "\n".join(out)
+named = set(re.findall(r"\.claude/[A-Za-z0-9_-]+\.local\.md", read_all("skills")))
+seed = read_all("seed")
+orphans = sorted(n for n in named if n not in seed)
+if orphans:
+    print("no seeded file names: " + ", ".join(orphans))
+elif not named:
+    print("no .claude/*.local.md path found in any skill (pattern broken?)")
+PY
+)"
+check "every personal .local.md file a skill writes is named in the seed" "$([ -z "$out" ] && echo 0 || echo 1)" "$out"
+
 # Evidence dormancy sentinels: the interview offers the words "none yet", so
 # they must silence check-verify exactly like "auto" does.
 for sentinel in "auto" "none yet" "none"; do
