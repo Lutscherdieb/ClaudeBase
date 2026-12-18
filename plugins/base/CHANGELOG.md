@@ -7,6 +7,8 @@ This file ships inside the plugin so `/base:sync` can read it from the installed
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-18
+
 MINOR: one seed region rev and one new region. No migration notes: `/base:sync` applies both, and no existing Sub has to take a manual step.
 
 - `[seed:doctrine-gates]` v1 (new region, inserted after `doctrine-verify`, before `tooling`): the front gate (preview-and-approve, escalate when simple turns complex), "audit findings are questions", and the instruction to read gitignored `.claude/preferences.local.md` before applying a working-style default (DOCTRINE.md §6–§7). Until now no seeded file mentioned that preferences file. A gate line a project already keeps in PROJECT.md stays where it says what is gate-worthy or what counts as approval there; a line that only says the gate "is on" now restates the region and can be reworded to a scope line (optional hand fix).
