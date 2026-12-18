@@ -49,7 +49,7 @@
     {
       "name": "DiceBagGame",
       "remote": "https://github.com/Lutscherdieb/DiceBagGame",
-      "profile": "web",
+      "profile": "other",
       "created": "2026-11-22",
       "base_version_at_creation": "0.0.3",
       "last_known_synced_version": "0.0.3",
