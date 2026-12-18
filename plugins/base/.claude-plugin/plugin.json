@@ -1,7 +1,7 @@
 {
   "name": "base",
   "description": "ClaudeBase machinery: project setup interview, doc-freshness and verify gates, audit tooling, and the sync/promote improvement loop.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "Lutscherdieb",
     "url": "https://github.com/Lutscherdieb"

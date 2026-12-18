@@ -7,6 +7,8 @@ This file ships inside the plugin so `/base:sync` can read it from the installed
 
 ## [Unreleased]
 
+## [0.1.1] — 2026-12-18
+
 Five gaps found while scaffolding a Sub with `/base:new-project` on 2026-12-18. Plugin-internal only: no seed region changes, no `/base:sync` needed.
 
 - `[plugin]` **Fix:** `/base:new-project` now stops before the interview when the installed plugin is behind the latest Base release (new step 1; later steps renumbered). New helper `hooks/lib/release-check.sh` compares the installed version with the highest `v<semver>` tag; `/base:doctor` check 2 reports the same comparison and `/base:sync` step 1 stops on it; the helper prints the update steps (a marketplace refresh alone does not update an installed plugin). The check exists only from this release on: update every machine by hand once. The installed plugin had stayed at 0.0.3 for 26 days after 0.1.0 and nothing noticed.
