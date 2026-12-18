@@ -7,6 +7,8 @@ This file ships inside the plugin so `/base:sync` can read it from the installed
 
 ## [Unreleased]
 
+## [0.1.2] — 2026-12-18
+
 Pre-existing findings from the 2026-12-18 cold test. Nothing `/base:sync` owns changes: a sync afterwards only advances `last_synced_version`.
 
 - `[plugin]` **Fix:** new-project no longer records a Q6 machine-local path in the committed manifest's `interview` block; the scaffold binds local paths into `references.local.json` and greps the new repo for machine paths before the first commit.
